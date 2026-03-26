@@ -1,0 +1,109 @@
+<footer id="footer">
+        <div class="section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-3 col-xs-6">
+                        <div class="footer">
+                            <h3 class="footer-title">Về chúng tôi</h3>
+                            <p>Cung cấp các thiết bị điện tử, máy tính, điện thoại chính hãng với giá tốt nhất thị trường.</p>
+                            <ul class="footer-links">
+                                <li><a href="#"><i class="fa fa-map-marker"></i>TP. Hồ Chí Minh</a></li>
+                                <li><a href="#"><i class="fa fa-phone"></i>+84 123 456 789</a></li>
+                                <li><a href="#"><i class="fa fa-envelope-o"></i>hotro@electro.com</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-xs-6">
+                        <div class="footer">
+                            <h3 class="footer-title">Danh mục</h3>
+                            <ul class="footer-links">
+                                <li><a href="#">Khuyến mãi</a></li>
+                                <li><a href="#">Laptops</a></li>
+                                <li><a href="#">Điện thoại thông minh</a></li>
+                                <li><a href="#">Máy ảnh</a></li>
+                                <li><a href="#">Phụ kiện</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="clearfix visible-xs"></div>
+
+                    <div class="col-md-3 col-xs-6">
+                        <div class="footer">
+                            <h3 class="footer-title">Thông tin</h3>
+                            <ul class="footer-links">
+                                <li><a href="#">Về chúng tôi</a></li>
+                                <li><a href="#">Liên hệ</a></li>
+                                <li><a href="#">Chính sách bảo mật</a></li>
+                                <li><a href="#">Điều khoản dịch vụ</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-xs-6">
+                        <div class="footer">
+                            <h3 class="footer-title">Dịch vụ</h3>
+                            <ul class="footer-links">
+                                <li><a href="#">Tài khoản của tôi</a></li>
+                                <li><a href="/cart">Xem giỏ hàng</a></li>
+                                <li><a href="#">Yêu thích</a></li>
+                                <li><a href="#">Theo dõi đơn hàng</a></li>
+                                <li><a href="#">Hỗ trợ</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="bottom-footer" class="section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12 text-center">
+                        <span class="copyright">
+                            Copyright &copy;<script>document.write(new Date().getFullYear());</script> Đã đăng ký bản quyền.
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </footer>
+    <script src="/client/js/jquery.min.js"></script>
+    <script src="/client/js/bootstrap.min.js"></script>
+    <script src="/client/js/slick.min.js"></script>
+    <script src="/client/js/nouislider.min.js"></script>
+    <script src="/client/js/jquery.zoom.min.js"></script>
+    <script src="/client/js/main.js"></script>
+
+    <script>
+        function updateCartBadge() {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const badge = document.getElementById('cart-badge');
+            if (badge) badge.innerText = totalQty;
+        }
+        
+        function addToCart(product) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let existingItem = cart.find(item => item.id === product.ProductId);
+            
+            if(existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: product.ProductId,
+                    name: product.Name,
+                    price: product.Price,
+                    quantity: 1
+                });
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartBadge();
+            alert('Đã thêm "' + product.Name + '" vào giỏ hàng!');
+        }
+
+        // Cập nhật số lượng trên icon giỏ hàng khi load lại trang
+        document.addEventListener('DOMContentLoaded', updateCartBadge);
+    </script>
+</body>
+</html>

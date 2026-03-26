@@ -1,0 +1,93 @@
+<%- include('partials/header') %>
+
+<div class="wrapper">
+    <%- include('partials/sidebar') %>
+
+    <div class="main-panel">
+        <div class="container">
+            <div class="page-inner">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">Danh sách đơn hàng mới nhất</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Mã ĐH</th>
+                                        <th>Khách hàng</th>
+                                        <th>Tổng tiền</th>
+                                        <th>Ngày đặt</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% orders.forEach(o => { %>
+                                    <tr>
+                                        <td>#<%= o.OrderId %></td>
+                                        <td><%= o.UserName %></td>
+                                        <td class="fw-bold text-primary"><%= o.TotalAmount.toLocaleString() %> đ</td>
+                                        <td><%= new Date(o.CreatedAt).toLocaleString('vi-VN') %></td>
+                                        <td>
+                                            <select class="form-select form-select-sm status-selector" 
+                                                    data-id="<%= o.OrderId %>"
+                                                    <%= (o.Status === 'cancelled' || o.Status === 'delivered') ? 'disabled' : '' %>>
+                                                <option value="pending" <%= o.Status === 'pending' ? 'selected' : '' %>>Chờ xử lý</option>
+                                                <option value="confirmed" <%= o.Status === 'confirmed' ? 'selected' : '' %>>Xác nhận</option>
+                                                <option value="shipping" <%= o.Status === 'shipping' ? 'selected' : '' %>>Đang giao</option>
+                                                <option value="delivered" <%= o.Status === 'delivered' ? 'selected' : '' %>>Đã giao</option>
+                                                <option value="cancelled" <%= o.Status === 'cancelled' ? 'selected' : '' %>>Đã hủy</option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-info btn-sm view-detail" data-id="<%= o.OrderId %>">Chi tiết</button>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <%- include('partials/footer') %>
+    </div>
+</div>
+
+<script>
+    // Xử lý thay đổi trạng thái đơn hàng
+    document.querySelectorAll('.status-selector').forEach(select => {
+        select.addEventListener('change', async function() {
+            const orderId = this.getAttribute('data-id');
+            const newStatus = this.value;
+
+            if (!confirm(`Xác nhận đổi trạng thái đơn hàng #${orderId} sang "${newStatus}"?`)) {
+                location.reload();
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/orders/${orderId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    swal("Thành công!", result.message, "success").then(() => location.reload());
+                } else {
+                    swal("Lỗi!", result.message, "error");
+                }
+            } catch (err) {
+                swal("Lỗi!", "Không thể kết nối Server", "error");
+            }
+        });
+    });
+</script>

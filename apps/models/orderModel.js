@@ -1,0 +1,127 @@
+const pool = require('../config/db');
+
+// 1. Tạo đơn hàng (Transaction: Check kho -> Trừ kho -> Tạo Order -> Tạo OrderItems)
+const createOrderTransaction = async (userId, cartItems, shippingAddress, paymentMethod) => {
+    const connection = await pool.getConnection();
+    try {
+        await connection.beginTransaction();
+        
+        let totalAmount = 0;
+        const processedItems = [];
+
+        for (let item of cartItems) {
+            // SỬA Ở ĐÂY: Dùng item.id thay vì item.productId
+            const [products] = await connection.query(
+                'SELECT * FROM Products WHERE ProductId = ? AND IsDeleted = 0 FOR UPDATE', 
+                [item.id] 
+            );
+
+            if (products.length === 0) throw new Error(`Sản phẩm ID ${item.id} không tồn tại.`);
+
+            const product = products[0];
+            if (product.Stock < item.quantity) {
+                throw new Error(`Sản phẩm "${product.Name}" không đủ tồn kho.`);
+            }
+
+            totalAmount += product.Price * item.quantity;
+            
+            processedItems.push({
+                productId: product.ProductId,
+                productName: product.Name,
+                price: product.Price,
+                quantity: item.quantity,
+                specifications: product.Specifications
+            });
+        }
+
+        const [orderResult] = await connection.query(
+            `INSERT INTO Orders (UserId, TotalAmount, ShippingAddress, PaymentMethod) VALUES (?, ?, ?, ?)`,
+            [userId, totalAmount, JSON.stringify(shippingAddress), paymentMethod]
+        );
+        const orderId = orderResult.insertId;
+
+        for (let item of processedItems) {
+            await connection.query(
+                `INSERT INTO OrderItems (OrderId, ProductId, ProductName, Price, Quantity, Specifications) 
+                 VALUES (?, ?, ?, ?, ?, ?)`,
+                [orderId, item.productId, item.productName, item.price, item.quantity, JSON.stringify(item.specifications)]
+            );
+
+            await connection.query(
+                `UPDATE Products SET Stock = Stock - ? WHERE ProductId = ?`,
+                [item.quantity, item.productId]
+            );
+        }
+
+        await connection.commit();
+        return orderId;
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+    } finally {
+        connection.release();
+    }
+};
+// 2. Lấy đơn hàng theo User (Cho trang lịch sử mua hàng)
+const getUserOrders = async (userId) => {
+    const [rows] = await pool.query(
+        'SELECT * FROM Orders WHERE UserId = ? ORDER BY CreatedAt DESC',
+        [userId]
+    );
+    return rows;
+};
+
+// 3. Lấy TẤT CẢ đơn hàng (Cho Admin quản lý)
+const getAllOrdersForAdmin = async () => {
+    const [rows] = await pool.query(
+        `SELECT o.*, u.Name as UserName 
+         FROM Orders o 
+         JOIN Users u ON o.UserId = u.UserId 
+         ORDER BY o.CreatedAt DESC`
+    );
+    return rows;
+};
+
+// 4. Cập nhật trạng thái & Hoàn kho nếu hủy đơn
+const updateOrderStatus = async (orderId, newStatus) => {
+    const connection = await pool.getConnection();
+    try {
+        await connection.beginTransaction();
+
+        const [orders] = await connection.query('SELECT Status FROM Orders WHERE OrderId = ? FOR UPDATE', [orderId]);
+        if (orders.length === 0) throw new Error('Không tìm thấy đơn hàng!');
+        
+        const currentStatus = orders[0].Status;
+        if (currentStatus === 'cancelled') throw new Error('Đơn hàng đã hủy không thể đổi trạng thái.');
+
+        await connection.query('UPDATE Orders SET Status = ? WHERE OrderId = ?', [newStatus, orderId]);
+
+        if (newStatus === 'cancelled') {
+            const [items] = await connection.query('SELECT ProductId, Quantity FROM OrderItems WHERE OrderId = ?', [orderId]);
+            for (let item of items) {
+                if (item.ProductId) {
+                    await connection.query(
+                        'UPDATE Products SET Stock = Stock + ? WHERE ProductId = ?',
+                        [item.Quantity, item.ProductId]
+                    );
+                }
+            }
+        }
+
+        await connection.commit();
+        return true;
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+    } finally {
+        connection.release();
+    }
+};
+
+// EXPORT DUY NHẤT 1 LẦN Ở CUỐI FILE
+module.exports = { 
+    createOrderTransaction, 
+    getUserOrders, 
+    getAllOrdersForAdmin,
+    updateOrderStatus 
+};

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>
+        <%= title %>
+    </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script>
+</head>
+
+<body class="bg-light">
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card shadow border-0">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">📝 Đăng Bài Viết / Khuyến Mãi Mới</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form action="/admin/news/create" method="POST" enctype="multipart/form-data">
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Tiêu đề bài viết</label>
+                                    <input type="text" id="title" name="title" class="form-control" required
+                                        placeholder="Nhập tiêu đề...">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Đường dẫn (Slug)</label>
+                                    <input type="text" id="slug" name="slug" class="form-control bg-light" required
+                                        readonly>
+                                    <small class="text-muted">Tự động tạo từ tiêu đề</small>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">Ảnh Đại Diện (Upload)</label>
+                                    <input type="file" name="imageFile" class="form-control" accept="image/*" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">Loại bài viết</label>
+                                    <select name="type" class="form-select">
+                                        <option value="tech">Tin công nghệ (Tech)</option>
+                                        <option value="promotion">Khuyến mãi (Promotion)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">Trạng thái</label>
+                                    <select name="isActive" class="form-select">
+                                        <option value="1">Hiện bài viết</option>
+                                        <option value="0">Ẩn bản nháp</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Nội dung chi tiết</label>
+                                <textarea name="content" id="editor"></textarea>
+                            </div>
+
+                            <div class="text-end">
+                                <a href="/news" class="btn btn-secondary me-2">Hủy</a>
+                                <button type="submit" class="btn btn-success px-5 fw-bold">ĐĂNG BÀI</button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Khởi tạo CKEditor 5 bản mới nhất
+        ClassicEditor
+            .create(document.querySelector('#editor'), {
+                // Cấu hình thanh công cụ (Toolbar)
+                toolbar: [
+                    'heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList',
+                    'blockQuote', 'insertTable', 'undo', 'redo'
+                ],
+            })
+            .then(editor => {
+                console.log('CKEditor 5 đã sẵn sàng!', editor);
+                // Đảm bảo chiều cao tối thiểu cho khung soạn thảo
+                editor.editing.view.change(writer => {
+                    writer.setStyle('min-height', '400px', editor.editing.view.document.getRoot());
+                });
+            })
+            .catch(error => {
+                console.error('Lỗi khi khởi tạo CKEditor 5:', error);
+            });
+
+        // Hàm tự động tạo Slug (Giữ nguyên của bạn)
+        document.getElementById('title').addEventListener('keyup', function () {
+            let title = this.value;
+            let slug = title.toLowerCase()
+                .replace(/á|à|ả|ạ|ã|ă|ắ|ằ|ẳ|ẵ|ặ|â|ấ|ầ|ẩ|ẫ|ậ/gi, 'a')
+                .replace(/é|è|ẻ|ẽ|ẹ|ê|ế|ề|ể|ễ|ệ/gi, 'e')
+                .replace(/i|í|ì|ỉ|ĩ|ị/gi, 'i')
+                .replace(/ó|ò|ỏ|õ|ọ|ô|ố|ồ|ổ|ỗ|ộ|ơ|ớ|ờ|ở|ỡ|ợ/gi, 'o')
+                .replace(/ú|ù|ủ|ũ|ụ|ư|ứ|ừ|ử|ữ|ự/gi, 'u')
+                .replace(/ý|ỳ|ỷ|ỹ|ỵ/gi, 'y')
+                .replace(/đ/gi, 'd')
+                .replace(/\s+/g, '-')
+                .replace(/[^a-z0-9-]/g, '')
+                .replace(/-+/g, '-');
+            document.getElementById('slug').value = slug;
+        });
+    </script>
+</body>
+
+</html>

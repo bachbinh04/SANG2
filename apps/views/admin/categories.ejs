@@ -1,0 +1,119 @@
+<%- include('partials/header') %>
+<div class="wrapper">
+    <%- include('partials/sidebar') %>
+    <div class="main-panel">
+        <div class="container">
+            <div class="page-inner">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h4 class="card-title">Quản lý danh mục sản phẩm</h4>
+                        <button class="btn btn-primary btn-round" data-bs-toggle="modal" data-bs-target="#addCatModal">
+                            <i class="fa fa-plus"></i> Thêm danh mục
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover mt-3">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Tên danh mục</th>
+                                        <th>Đường dẫn (Slug)</th>
+                                        <th>Cấp độ</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% categories.forEach(c => { %>
+                                    <tr>
+                                        <td><%= c.CategoryId %></td>
+                                        <td><strong><%= c.Name %></strong></td>
+                                        <td><code><%= c.Slug %></code></td>
+                                        <td><span class="badge badge-secondary">Cấp <%= c.Level %></span></td>
+                                        <td>
+                                            <div class="form-button-action d-flex align-items-center">
+                                                <a href="/admin/categories/edit/<%= c.CategoryId %>" class="btn btn-link btn-primary btn-lg" data-bs-toggle="tooltip" title="Chỉnh sửa">
+                                                    <i class="fa fa-edit"></i>
+                                                </a>
+                                                <form action="/admin/categories/delete/<%= c.CategoryId %>" method="POST" class="m-0 p-0" onsubmit="return confirm('Bạn có chắc chắn muốn xóa danh mục này?');">
+                                                    <button type="submit" class="btn btn-link btn-danger btn-lg" data-bs-toggle="tooltip" title="Xóa">
+                                                        <i class="fa fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <%- include('partials/footer') %>
+    </div>
+</div>
+
+<div class="modal fade" id="addCatModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header border-0"><h5>Thêm danh mục mới</h5></div>
+            <form id="formAddCat">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Tên danh mục</label>
+                        <input type="text" id="catName" class="form-control" placeholder="VD: Laptop Gaming" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Danh mục cha (nếu có)</label>
+                        <select id="parentId" class="form-control">
+                            <option value="">-- Là danh mục chính --</option>
+                            <% categories.forEach(c => { %>
+                                <option value="<%= c.CategoryId %>"><%= c.Name %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="submit" class="btn btn-primary">Lưu lại</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('formAddCat').onsubmit = async (e) => {
+        e.preventDefault();
+        // 1. Lấy dữ liệu từ form
+        const name = document.getElementById('catName').value;
+        const parentId = document.getElementById('parentId').value;
+
+        try {
+            // 2. Gửi API xuống Backend
+            const res = await fetch('/api/categories/add', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + localStorage.getItem('token')
+                },
+                body: JSON.stringify({ name: name, parentId: parentId })
+            });
+            
+            // 3. Đọc câu trả lời từ Backend
+            const data = await res.json();
+            
+            // 4. Xử lý kết quả
+            if (res.ok && data.success) { 
+                alert(data.message);
+                location.reload(); 
+            } else { 
+                alert("LỖI: " + data.message);
+            }
+        } catch (error) {
+            console.error("Lỗi Fetch:", error);
+            alert("Không thể kết nối đến Server!");
+        }
+    }
+</script>
