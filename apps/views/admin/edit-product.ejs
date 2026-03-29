@@ -1,0 +1,82 @@
+<%- include('partials/header') %>
+
+<div class="wrapper">
+    <%- include('partials/sidebar') %>
+
+    <div class="main-panel">
+        <div class="container">
+            <div class="page-inner">
+                <div class="page-header mb-0">
+                    <h3 class="fw-bold mb-3"><i class="fas fa-edit me-2"></i> Chỉnh sửa sản phẩm</h3>
+                    <ul class="breadcrumbs mb-3">
+                        <li class="nav-home">
+                            <a href="/admin/dashboard"><i class="icon-home"></i></a>
+                        </li>
+                        <li class="separator"><i class="icon-arrow-right"></i></li>
+                        <li class="nav-item"><a href="/admin/products">Sản phẩm kho</a></li>
+                        <li class="separator"><i class="icon-arrow-right"></i></li>
+                        <li class="nav-item">Sửa (ID: <%= product.ProductId %>)</li>
+                    </ul>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header border-0">
+                                <h4 class="card-title text-primary fw-bold">THÔNG TIN: <%= product.Name %></h4>
+                            </div>
+                            <form action="/admin/products/update/<%= product.ProductId %>" method="POST" enctype="multipart/form-data">
+                                <div class="card-body pt-0">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <div class="form-group">
+                                                <label>Tên sản phẩm</label>
+                                                <input type="text" name="name" class="form-control" value="<%= product.Name %>" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label>Danh mục</label>
+                                                <select name="categoryId" class="form-select" required>
+                                                    <% categories.forEach(c => { %>
+                                                        <option value="<%= c.CategoryId %>" <%= product.CategoryId === c.CategoryId ? 'selected' : '' %>>
+                                                            <%= c.Name %>
+                                                        </option>
+                                                    <% }) %>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Giá bán (VNĐ)</label>
+                                                <input type="number" name="price" class="form-control" value="<%= product.Price %>" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Số lượng tồn kho</label>
+                                                <input type="number" name="stock" class="form-control" value="<%= product.Stock %>">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group">
+                                                <label>Mô tả ngắn</label>
+                                                <textarea name="description" class="form-control" rows="3"><%= product.Description || '' %></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-action text-end border-0">
+                                    <a href="/admin/products" class="btn btn-danger">Hủy bỏ</a>
+                                    <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <%- include('partials/footer') %>
+    </div>
+</div>

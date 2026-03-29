@@ -18,13 +18,13 @@ router.use(loadCommonData);
 // 1. Trang chủ
 router.get('/', async (req, res) => {
     const products = await productModel.getActiveProducts();
-    res.render('client/index', { title: 'Trang chủ - Electro', products });
+    res.render('client/index', { title: 'Trang chủ - Polaris', products });
 });
 
 // 2. Trang Cửa hàng
 router.get('/shop', async (req, res) => {
     const products = await productModel.getActiveProducts();
-    res.render('client/shop', { title: 'Cửa hàng - Electro', products });
+    res.render('client/shop', { title: 'Cửa hàng - Polaris', products });
 });
 
 // 3. Trang Chi tiết sản phẩm
@@ -50,7 +50,7 @@ router.get('/register', (req, res) => res.render('client/register', { title: 'Đ
 router.get('/news', async (req, res) => {
     try {
         const newsList = await newsModel.getAllNews();
-        res.render('client/news', { title: 'Tin tức & Khuyến mãi - Electro', newsList });
+        res.render('client/news', { title: 'Tin tức & Khuyến mãi - Polaris', newsList });
     } catch (error) {
         console.error(error);
         res.status(500).send("Lỗi tải trang tin tức");

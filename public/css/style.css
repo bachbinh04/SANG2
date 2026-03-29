@@ -867,3 +867,54 @@
     background: var(--bs-primary) !important;
 }
 /*** copyright end ***/
+:root {
+    /* Đổi màu chính (Primary) thành Tím tinh vân */
+    --bs-primary: #7b2cbf !important; 
+    
+    /* Đổi màu phụ (Secondary) thành Xanh ngọc neon */
+    --bs-secondary: #00f5d4 !important; 
+    
+    /* Đổi màu nền tối (Dark) cho ngầu hơn */
+    --bs-dark: #10002b !important; 
+}
+
+/* Ép buộc tất cả các nút bấm đổi màu */
+.btn-primary {
+    background-color: var(--bs-primary) !important;
+    border-color: var(--bs-primary) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 15px rgba(123, 44, 191, 0.4);
+}
+
+.btn-primary:hover {
+    background-color: #5a189a !important; /* Tím đậm hơn khi di chuột */
+    border-color: #5a189a !important;
+    box-shadow: 0 6px 20px rgba(123, 44, 191, 0.6);
+}
+
+/* Đổi nền Header cho các trang con (Giỏ hàng, Tin tức,...) */
+.page-header { 
+    background: linear-gradient(135deg, #10002b 0%, #3c096c 100%) !important; 
+}
+
+/* Đổi nền Footer thành màu tối huyền bí */
+.footer { 
+    background-color: #10002b !important; 
+}
+
+.copyright {
+    background-color: #0b001c !important; /* Đen tím cực sâu */
+}
+/* Nuke toàn bộ màu cam còn sót lại trên Navbar và Logo */
+.text-primary, h1.text-primary, a.text-primary, i.text-primary, p.text-primary { 
+    color: #7b2cbf !important; 
+}
+.bg-primary, .nav-bar .navbar.bg-primary, div.bg-primary, span.bg-primary { 
+    background-color: #7b2cbf !important; 
+}
+.text-secondary, i.text-secondary {
+    color: #00f5d4 !important;
+}
+.bg-secondary {
+    background-color: #00f5d4 !important;
+}

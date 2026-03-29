@@ -1,21 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const multer = require('multer');
-const path = require('path');
 
-// --- Cấu hình Multer để lưu ảnh upload vào thư mục public/img/ ---
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        cb(null, './public/img/'); // Đảm bảo bạn đã có thư mục public/img/ trong dự án
-    },
-    filename: function (req, file, cb) {
-        // Đổi tên ảnh để tránh trùng lặp (vd: news-1634567890.jpg)
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, 'news-' + uniqueSuffix + path.extname(file.originalname));
-    }
-});
-const upload = multer({ storage: storage });
-// ------------------------------------------------------------------
+// --- GỌI MIDDLEWARE UPLOAD TỪ FILE DÙNG CHUNG ---
+const { uploadNews } = require('../middlewares/uploadMiddleware');
 
 // Import các Models để lấy dữ liệu đổ ra giao diện
 const categoryModel = require('../models/categoryModel');
@@ -23,15 +10,15 @@ const productModel = require('../models/productModel');
 const orderModel = require('../models/orderModel');
 const newsModel = require('../models/newsModel');
 
-// Import Controllers (ĐÃ BỔ SUNG productController và categoryController)
+// Import Controllers 
 const adminNewsController = require('../controllers/adminNewsController');
 const productController = require('../controllers/productController');
-const categoryController = require('../controllers/categoryController'); // Đảm bảo bạn đã tạo file này nhé
+const categoryController = require('../controllers/categoryController'); 
 
 // --- CÁC ROUTE TIN TỨC (Dùng chung tiền tố /admin từ app.js) ---
 router.get('/news/create', adminNewsController.renderCreateForm);
-// Route xử lý khi bấm nút Submit Form (Có gọi upload.single để bắt file ảnh)
-router.post('/news/create', upload.single('imageFile'), adminNewsController.createNews);
+// ĐÃ SỬA: Đổi upload.single thành uploadNews.single
+router.post('/news/create', uploadNews.single('imageFile'), adminNewsController.createNews);
 
 
 // --- CÁC ROUTE QUẢN LÝ KHÁC ---
@@ -44,10 +31,6 @@ router.get('/', (req, res) => {
     });
 });
 
-// ==========================================
-// 2. QUẢN LÝ DANH MỤC (CATEGORIES)
-// ==========================================
-// Mở trang danh sách
 router.get('/categories', async (req, res) => {
     try {
         const categories = await categoryModel.getAllCategories();
@@ -61,16 +44,11 @@ router.get('/categories', async (req, res) => {
     }
 });
 
-// ĐÃ BỔ SUNG: Các Route Sửa và Xóa Danh mục
+// Các Route Sửa và Xóa Danh mục
 router.get('/categories/edit/:id', categoryController.showEditForm);
 router.post('/categories/edit/:id', categoryController.updateCategory);
 router.post('/categories/delete/:id', categoryController.deleteCategory);
 
-
-// ==========================================
-// 3. QUẢN LÝ SẢN PHẨM (PRODUCTS)
-// ==========================================
-// Mở trang danh sách
 router.get('/products', async (req, res) => {
     try {
         const products = await productModel.getActiveProducts();
@@ -87,7 +65,7 @@ router.get('/products', async (req, res) => {
     }
 });
 
-// ĐÃ BỔ SUNG: Các Route Sửa và Xóa Sản phẩm
+// Các Route Sửa và Xóa Sản phẩm
 router.get('/products/edit/:id', productController.showEditForm);
 router.post('/products/edit/:id', productController.updateProduct);
 router.post('/products/delete/:id', productController.deleteProduct);
@@ -125,5 +103,4 @@ router.get('/news', async (req, res) => {
 router.get('/login', (req, res) => {
     res.render('admin/login', { layout: false }); 
 });
-
 module.exports = router;

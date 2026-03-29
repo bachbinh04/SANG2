@@ -1,19 +1,23 @@
 const express = require('express');
 const router = express.Router();
 const productController = require('../controllers/productController');
-const { verifyToken, isAdmin } = require('../middlewares/authMiddleware');
-const upload = require('../middlewares/uploadMiddleware');
+const { upload, uploadExcel } = require('../middlewares/uploadMiddleware');
 
-// Lấy danh sách sản phẩm (Public)
+// --- CÁC CỔNG GIAO TIẾP ---
+
+// Xem danh sách & Xử lý API
 router.get('/', productController.getProducts);
+router.get('/export', productController.exportToExcel);
+router.post('/import', uploadExcel.single('file'), productController.importFromExcel);
+router.post('/add', upload.array('images', 5), productController.addProduct);
 
-// Route Export Excel (Admin)
-router.get('/export', verifyToken, isAdmin, productController.exportToExcel);
+// Cổng hiện Form sửa
+router.get('/edit/:id', productController.showEditForm);
 
-// Route Import Excel (Admin) - Dùng single('file') khớp với tên input trong form import
-router.post('/import', verifyToken, isAdmin, upload.single('file'), productController.importFromExcel);
+// Cổng thực hiện Cập nhật (Fix lỗi 404 Cannot POST /update/...)
+router.post('/update/:id', upload.array('images', 5), productController.updateProduct);
 
-// Route Thêm sản phẩm (Admin) - Dùng array('images', 5) khớp với name="images" trong file products.ejs
-router.post('/add', verifyToken, isAdmin, upload.array('images', 5), productController.addProduct);
+// Cổng thực hiện Xóa
+router.post('/delete/:id', productController.deleteProduct);
 
 module.exports = router;

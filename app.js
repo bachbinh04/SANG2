@@ -34,7 +34,7 @@ const newsRoutes = require('./apps/routes/news.routes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
-app.use('/api/products', productRoutes);
+app.use('/admin/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/news', newsRoutes);
 
@@ -44,7 +44,7 @@ const adminRoutes = require('./apps/routes/admin.routes');
 const clientRoutes = require('./apps/routes/client.routes');
 
 app.use('/admin', adminRoutes); // Quản lý Dashboard, Sản phẩm, Đơn hàng
-app.use('/', clientRoutes);     // Trang chủ Electro, Giỏ hàng cho khách
+app.use('/', clientRoutes);     // Trang chủ Polaris, Giỏ hàng cho khách
 
 // 6. Chạy Server
 app.listen(PORT, () => {

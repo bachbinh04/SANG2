@@ -7,16 +7,29 @@
         <div class="container">
             <div class="page-inner">
                 <div class="page-header">
-                    <h3 class="fw-bold mb-3">Quản lý sản phẩm</h3>
+                    <h3 class="fw-bold mb-3">Quản lý sản phẩm Polaris</h3>
                 </div>
                 <div class="row">
                     <div class="col-md-12">
                         <div class="card">
                             <div class="card-header d-flex justify-content-between align-items-center">
                                 <h4 class="card-title">Danh sách sản phẩm kho</h4>
-                                <button class="btn btn-primary btn-round" data-bs-toggle="modal" data-bs-target="#addProductModal">
-                                    <i class="fa fa-plus"></i> Thêm sản phẩm mới
-                                </button>
+                                <div class="d-flex align-items-center">
+                                    <button type="button" onclick="exportExcel()" class="btn btn-success btn-round me-2">
+                                        <i class="fa fa-file-excel"></i> Xuất Excel
+                                    </button>
+
+                                    <form id="importForm" class="d-inline-block me-2">
+                                        <input type="file" id="excelFileInput" name="file" accept=".xlsx, .xls" class="d-none" onchange="submitImportExcel()">
+                                        <button type="button" class="btn btn-info btn-round text-white" onclick="document.getElementById('excelFileInput').click()">
+                                            <i class="fa fa-file-import"></i> Nhập kho
+                                        </button>
+                                    </form>
+
+                                    <button class="btn btn-primary btn-round" data-bs-toggle="modal" data-bs-target="#addProductModal">
+                                        <i class="fa fa-plus"></i> Thêm sản phẩm mới
+                                    </button>
+                                </div>
                             </div>
                             <div class="card-body">
                                 <div class="table-responsive">
@@ -47,11 +60,11 @@
                                                 <td><%= p.Stock %></td>
                                                 <td>
                                                     <div class="form-button-action d-flex align-items-center">
-                                                        <a href="/admin/products/edit/<%= p.ProductId %>" class="btn btn-link btn-primary btn-lg" data-bs-toggle="tooltip" title="Chỉnh sửa">
+                                                        <a href="/admin/products/edit/<%= p.ProductId %>" class="btn btn-link btn-primary btn-lg" title="Chỉnh sửa">
                                                             <i class="fa fa-edit"></i>
                                                         </a>
-                                                        <form action="/admin/products/delete/<%= p.ProductId %>" method="POST" class="m-0 p-0" onsubmit="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?');">
-                                                            <button type="submit" class="btn btn-link btn-danger btn-lg" data-bs-toggle="tooltip" title="Xóa">
+                                                        <form action="/admin/products/delete/<%= p.ProductId %>" method="POST" class="m-0 p-0" onsubmit="return confirm('Xóa sản phẩm này khỏi Polaris?');">
+                                                            <button type="submit" class="btn btn-link btn-danger btn-lg" title="Xóa">
                                                                 <i class="fa fa-trash"></i>
                                                             </button>
                                                         </form>
@@ -126,14 +139,14 @@
 
                     <hr>
                     <div class="d-flex justify-content-between align-items-center mb-3 px-2">
-                        <h6 class="fw-bold m-0"><i class="fas fa-list me-2"></i>Thông số kỹ thuật (Specs)</h6>
+                        <h6 class="fw-bold m-0"><i class="fas fa-microchip me-2"></i>Thông số kỹ thuật</h6>
                         <button type="button" id="btnAddSpec" class="btn btn-xs btn-secondary">+ Thêm thông số</button>
                     </div>
 
                     <div id="specsList" class="px-2">
                         <div class="row mb-2 spec-item">
-                            <div class="col-5"><input type="text" class="form-control form-control-sm spec-key" placeholder="Tên (RAM, CPU...)"></div>
-                            <div class="col-5"><input type="text" class="form-control form-control-sm spec-value" placeholder="Giá trị (8GB, Core i7...)"></div>
+                            <div class="col-5"><input type="text" class="form-control form-control-sm spec-key" placeholder="RAM, CPU..."></div>
+                            <div class="col-5"><input type="text" class="form-control form-control-sm spec-value" placeholder="8GB, M3 Chip..."></div>
                             <div class="col-2"><button type="button" class="btn btn-sm btn-danger btn-remove-spec"><i class="fa fa-times"></i></button></div>
                         </div>
                     </div>
@@ -147,36 +160,41 @@
     </div>
 </div>
 
+<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
 <script>
-    // 1. Logic thêm/xóa dòng thông số kỹ thuật động
+    // 1. Thêm/Xóa Specs động
     document.getElementById('btnAddSpec').addEventListener('click', function () {
         const specsList = document.getElementById('specsList');
         const div = document.createElement('div');
         div.className = 'row mb-2 spec-item';
         div.innerHTML = `
-        <div class="col-5"><input type="text" class="form-control form-control-sm spec-key"></div>
-        <div class="col-5"><input type="text" class="form-control form-control-sm spec-value"></div>
-        <div class="col-2"><button type="button" class="btn btn-sm btn-danger btn-remove-spec"><i class="fa fa-times"></i></button></div>
-    `;
+            <div class="col-5"><input type="text" class="form-control form-control-sm spec-key"></div>
+            <div class="col-5"><input type="text" class="form-control form-control-sm spec-value"></div>
+            <div class="col-2"><button type="button" class="btn btn-sm btn-danger btn-remove-spec"><i class="fa fa-times"></i></button></div>
+        `;
         specsList.appendChild(div);
     });
 
     document.addEventListener('click', function (e) {
-        if (e.target.closest('.btn-remove-spec')) {
-            e.target.closest('.spec-item').remove();
-        }
+        if (e.target.closest('.btn-remove-spec')) e.target.closest('.spec-item').remove();
     });
 
-    // 2. Gửi dữ liệu bằng FormData (để upload file)
+    // 2. Xử lý Thêm Sản phẩm (Fetch API) - ĐÃ FIX THÊM SLUG
     document.getElementById('formAddProduct').onsubmit = async function (e) {
         e.preventDefault();
         const btn = document.getElementById('btnSubmit');
         btn.disabled = true;
-        btn.innerText = 'Đang xử lý...';
+        btn.innerText = 'Đang lưu...';
 
         const formData = new FormData(this);
+        
+        // --- ĐOẠN FIX: Tự tạo slug tiếng Việt không dấu gửi kèm theo ---
+        const nameInput = formData.get('name');
+        if (nameInput) {
+            const slug = nameInput.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9 -]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-");
+            formData.append('slug', slug);
+        }
 
-        // Gom specifications thành object rồi chuyển sang string lồng vào FormData
         const specs = {};
         document.querySelectorAll('.spec-item').forEach(item => {
             const key = item.querySelector('.spec-key').value.trim();
@@ -185,31 +203,83 @@
         });
         formData.append('specifications', JSON.stringify(specs));
 
-        // Tự tạo slug đơn giản
-        const name = formData.get('name');
-        const slug = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, '-').replace(/[^\w-]+/g, '');
-        formData.append('slug', slug);
-
         try {
             const res = await fetch('/api/products/add', {
                 method: 'POST',
-                headers: {
-                    'Authorization': 'Bearer ' + localStorage.getItem('token')
-                },
-                body: formData // Không set Content-Type, trình duyệt tự xử lý cho FormData
+                headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') },
+                body: formData
             });
-            
             const result = await res.json();
             if (result.success) {
-                swal("Thành công!", "Sản phẩm đã được thêm kèm ảnh!", "success").then(() => location.reload());
+                swal("Thành công!", "Hàng đã nhập kho Polaris!", "success").then(() => location.reload());
             } else {
                 swal("Thất bại", result.message, "error");
             }
         } catch (err) {
-            swal("Lỗi", "Không thể kết nối đến server", "error");
+            swal("Lỗi", "Server không phản hồi", "error");
         } finally {
             btn.disabled = false;
             btn.innerText = 'Lưu sản phẩm';
         }
     };
+
+    // 3. Xử lý Import Excel
+    async function submitImportExcel() {
+        const fileInput = document.getElementById('excelFileInput');
+        if (fileInput.files.length === 0) return;
+
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+
+        swal({ title: "Đang xử lý...", text: "Đang nhập dữ liệu hàng loạt", icon: "info", buttons: false });
+
+        try {
+            const res = await fetch('/api/products/import', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') },
+                body: formData
+            });
+            const result = await res.json();
+            if (result.success) {
+                swal("Hoàn tất!", result.message, "success").then(() => location.reload());
+            } else {
+                swal("Lỗi", result.message, "error");
+            }
+        } catch (err) {
+            swal("Lỗi", "File sai định dạng hoặc lỗi kết nối", "error");
+        } finally {
+            fileInput.value = '';
+        }
+    }
+
+    // 4. HÀM MỚI: Xử lý Export Excel kèm JWT Token
+    async function exportExcel() {
+        swal({ title: "Đang tải...", text: "Đang xuất dữ liệu kho hàng", icon: "info", buttons: false });
+        try {
+            const res = await fetch('/api/products/export', {
+                method: 'GET',
+                headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } 
+            });
+
+            if (!res.ok) {
+                const err = await res.json();
+                return swal("Thất bại", err.message || "Không thể xác thực danh tính", "error");
+            }
+
+            // Ép dữ liệu thành file Blob để trình duyệt tải về
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'KhoHang_Polaris.xlsx';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+            
+            swal.close();
+        } catch (err) {
+            swal("Lỗi", "Không thể kết nối đến server Polaris", "error");
+        }
+    }
 </script>
