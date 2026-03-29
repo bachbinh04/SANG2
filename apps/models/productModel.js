@@ -123,6 +123,30 @@ const deleteProduct = async (id) => {
         throw error;
     }
 };
+// Lấy 1 sản phẩm theo ID
+const getProductById = async (id) => {
+    try {
+        const [rows] = await pool.query('SELECT * FROM products WHERE ProductId = ? AND IsDeleted = 0', [id]);
+        return rows[0];
+    } catch (error) {
+        throw error;
+    }
+};
+
+// Cập nhật thông tin cơ bản của sản phẩm
+const updateProduct = async (id, name, slug, description, categoryId, price, stock) => {
+    try {
+        const [result] = await pool.query(
+            `UPDATE products 
+             SET Name = ?, Slug = ?, Description = ?, CategoryId = ?, Price = ?, Stock = ? 
+             WHERE ProductId = ?`,
+            [name, slug, description, categoryId, price, stock, id]
+        );
+        return result;
+    } catch (error) {
+        throw error;
+    }
+};
 // Gộp tất cả vào 1 lệnh export duy nhất
 module.exports = { 
     createProduct, 
@@ -131,5 +155,7 @@ module.exports = {
     searchProducts,
     getAllProductsForExport,
     getProductBySlug,
-    deleteProduct
+    deleteProduct,
+    getProductById,
+    updateProduct
 };

@@ -117,11 +117,45 @@ const updateOrderStatus = async (orderId, newStatus) => {
         connection.release();
     }
 };
+// Lấy thông tin chung của 1 đơn hàng (Đã sửa lại tên cột cho khớp CSDL)
+const getOrderById = async (id) => {
+    try {
+        // Đã sửa u.UserName thành u.Name as UserName
+        const [rows] = await pool.query(`
+            SELECT o.*, u.Name as UserName 
+            FROM orders o 
+            LEFT JOIN users u ON o.UserId = u.UserId 
+            WHERE o.OrderId = ?
+        `, [id]);
+        return rows[0];
+    } catch (error) {
+        throw error;
+    }
+};
+// Lấy danh sách sản phẩm trong đơn hàng đó
+const getOrderItems = async (orderId) => {
+    try {
+        // Nối bảng orderitems với products để lấy tên và ảnh sản phẩm
+        const [rows] = await pool.query(`
+            SELECT oi.*, p.Name as ProductName, p.Images 
+            FROM orderitems oi
+            JOIN products p ON oi.ProductId = p.ProductId
+            WHERE oi.OrderId = ?
+        `, [orderId]);
+        return rows;
+    } catch (error) {
+        throw error;
+    }
+};
 
+// NHỚ THÊM VÀO module.exports:
+// module.exports = { ..., getOrderById, getOrderItems };
 // EXPORT DUY NHẤT 1 LẦN Ở CUỐI FILE
 module.exports = { 
     createOrderTransaction, 
     getUserOrders, 
     getAllOrdersForAdmin,
-    updateOrderStatus 
+    updateOrderStatus,
+    getOrderById,
+    getOrderItems
 };

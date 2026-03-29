@@ -42,7 +42,7 @@
                                             </select>
                                         </td>
                                         <td>
-                                            <button class="btn btn-info btn-sm view-detail" data-id="<%= o.OrderId %>">Chi tiết</button>
+                                            <a href="/admin/orders/<%= o.OrderId %>" class="btn btn-info btn-sm">Chi tiết</a>
                                         </td>
                                     </tr>
                                     <% }) %>
@@ -58,7 +58,7 @@
 </div>
 
 <script>
-    // Xử lý thay đổi trạng thái đơn hàng
+    // Xử lý thay đổi trạng thái đơn hàng (GIỮ NGUYÊN CODE CỦA BẠN)
     document.querySelectorAll('.status-selector').forEach(select => {
         select.addEventListener('change', async function() {
             const orderId = this.getAttribute('data-id');

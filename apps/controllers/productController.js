@@ -1,4 +1,5 @@
 const productModel = require('../models/productModel');
+const categoryModel = require('../models/categoryModel');
 const ExcelJS = require('exceljs');
 
 // [POST] Thêm sản phẩm (Dùng cho cả Form thông thường và Form có Upload ảnh)
@@ -103,20 +104,33 @@ const importFromExcel = async (req, res) => {
     }
 };
 
+// Hàm Helper tạo Slug (Copy từ bên kia sang)
+const generateSlug = (str) => {
+    return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').replace(/([^0-9a-z-\s])/g, '').replace(/(\s+)/g, '-').replace(/-+/g, '-').replace(/^-+|-+$/g, '');
+};
+
 // [GET] Mở form sửa sản phẩm
 const showEditForm = async (req, res) => {
     try {
         const id = req.params.id;
-        // Lấy thông tin sản phẩm và danh mục để đổ ra giao diện sửa
-        // (Tạm thời in ra màn hình để test nếu chưa có file products-edit.ejs)
-        res.send(`
-            <div style="font-family: Arial; text-align: center; margin-top: 50px;">
-                <h2 style="color: #696cff;">Đang xây dựng giao diện Sửa cho Sản phẩm ID: ${id}</h2>
-                <a href="/admin/products" style="padding: 10px 20px; background: #696cff; color: white; text-decoration: none; border-radius: 5px;">Quay lại danh sách</a>
-            </div>
-        `);
+        
+        // 1. Lấy thông tin sản phẩm cần sửa
+        const product = await productModel.getProductById(id);
+        
+        // 2. Lấy danh sách danh mục để đổ vào thẻ <select>
+        const categories = await categoryModel.getAllCategories();
+        
+        if (!product) {
+            return res.status(404).send("Sản phẩm không tồn tại!");
+        }
+
+        // 3. Render ra giao diện
+        res.render('admin/products-edit', { 
+            product: product,
+            categories: categories 
+        });
     } catch (error) {
-        console.error(error);
+        console.error("Lỗi tải form sửa sản phẩm:", error);
         res.status(500).send("Lỗi tải form sửa sản phẩm");
     }
 };
@@ -125,12 +139,17 @@ const showEditForm = async (req, res) => {
 const updateProduct = async (req, res) => {
     try {
         const id = req.params.id;
-        // Logic xử lý update vào CSDL sẽ viết ở đây
-        // ...
+        const { name, categoryId, price, stock, description } = req.body;
+        
+        // Tạo slug mới dựa trên tên
+        const slug = generateSlug(name);
+
+        // Gọi Model để update (Tạm thời bỏ qua phần update Hình ảnh và Specs phức tạp)
+        await productModel.updateProduct(id, name, slug, description, categoryId, price, stock);
 
         res.redirect('/admin/products');
     } catch (error) {
-        console.error(error);
+        console.error("Lỗi cập nhật sản phẩm:", error);
         res.status(500).send("Lỗi cập nhật sản phẩm");
     }
 };

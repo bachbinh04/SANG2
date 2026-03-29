@@ -60,10 +60,33 @@ const updateStatus = async (req, res) => {
         res.status(400).json({ success: false, message: error.message });
     }
 };
+const showOrderDetail = async (req, res) => {
+    try {
+        const orderId = req.params.id;
+        
+        // Gọi model lấy dữ liệu
+        const order = await orderModel.getOrderById(orderId);
+        const items = await orderModel.getOrderItems(orderId);
 
+        if (!order) {
+            return res.status(404).send("Không tìm thấy đơn hàng!");
+        }
+
+        // Truyền ra giao diện
+        res.render('admin/orders-detail', { 
+            order: order, 
+            items: items,
+            path: 'orders' 
+        });
+    } catch (error) {
+        console.error("Lỗi xem chi tiết đơn hàng:", error);
+        res.status(500).send("Lỗi tải trang chi tiết đơn hàng");
+    }
+};
 // CHỈ EXPORT DUY NHẤT 1 LẦN Ở CUỐI FILE
 module.exports = { 
     placeOrder, 
     getMyOrders, 
-    updateStatus 
+    updateStatus,
+    showOrderDetail 
 };

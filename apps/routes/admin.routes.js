@@ -27,7 +27,7 @@ const newsModel = require('../models/newsModel');
 const adminNewsController = require('../controllers/adminNewsController');
 const productController = require('../controllers/productController');
 const categoryController = require('../controllers/categoryController'); // Đảm bảo bạn đã tạo file này nhé
-
+const orderController = require('../controllers/orderController');
 // --- CÁC ROUTE TIN TỨC (Dùng chung tiền tố /admin từ app.js) ---
 router.get('/news/create', adminNewsController.renderCreateForm);
 // Route xử lý khi bấm nút Submit Form (Có gọi upload.single để bắt file ảnh)
@@ -125,5 +125,6 @@ router.get('/news', async (req, res) => {
 router.get('/login', (req, res) => {
     res.render('admin/login', { layout: false }); 
 });
-
+// Thay orderController bằng tên biến controller của bạn
+router.get('/orders/:id', orderController.showOrderDetail);
 module.exports = router;

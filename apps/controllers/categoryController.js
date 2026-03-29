@@ -8,37 +8,20 @@ const generateSlug = (str) => {
 // [POST] Thêm mới danh mục
 const addCategory = async (req, res) => {
     try {
-        console.log("===> DỮ LIỆU TỪ FORM GỬI LÊN:", req.body); // Check xem Form có gửi đúng biến không
-
         let { name, slug, parentId } = req.body;
+        if (!name) return res.status(400).json({ success: false, message: 'Tên danh mục không được để trống!' });
+        if (!slug) slug = generateSlug(name);
 
-        if (!name) {
-            return res.status(400).json({ success: false, message: 'Tên danh mục không được để trống!' });
-        }
-
-        if (!slug) {
-            slug = generateSlug(name);
-        }
-
-        // SỬA LỖI Ở ĐÂY: Thay vì null, dùng 0 cho danh mục chính để tránh lỗi NOT NULL của MySQL
         const pId = (parentId && parentId !== "") ? parseInt(parentId) : null;
-        let level = 1;
+        let level = pId !== null ? 2 : 1;
         let path = slug;
-
-        if (pId !== null) {
-            level = 2; // Nếu có cha thì là cấp 2
-        }
 
         const newId = await categoryModel.createCategory(name, slug, pId, level, path);
         res.status(201).json({ success: true, message: 'Tạo danh mục thành công!', categoryId: newId });
-
     } catch (error) {
-        console.error('===> LỖI MYSQL:', error.message); // IN LỖI RA TERMINAL
-
         if (error.code === 'ER_DUP_ENTRY') {
             return res.status(400).json({ success: false, message: 'Danh mục này đã tồn tại!' });
         }
-        // Gửi thẳng câu lỗi của MySQL lên giao diện để bạn dễ thấy
         res.status(500).json({ success: false, message: 'Lỗi Database: ' + error.message });
     }
 };
@@ -57,13 +40,9 @@ const buildCategoryTree = (categories, parentId = null) => {
 const getCategories = async (req, res) => {
     try {
         const categories = await categoryModel.getAllCategories();
-
-        // Gọi hàm đệ quy để build tree từ mảng gốc
         const categoryTree = buildCategoryTree(categories, null);
-
         res.json({ success: true, data: categoryTree });
     } catch (error) {
-        console.error('Lỗi lấy danh mục:', error);
         res.status(500).json({ success: false, message: 'Lỗi server' });
     }
 };
@@ -72,15 +51,22 @@ const getCategories = async (req, res) => {
 const showEditForm = async (req, res) => {
     try {
         const id = req.params.id;
-        // Tạm thời hiển thị chữ để test vì bạn chưa tạo file giao diện categories-edit.ejs
-        res.send(`
-            <div style="font-family: Arial, sans-serif; text-align: center; margin-top: 50px;">
-                <h2 style="color: #696cff;">Đang xây dựng giao diện Sửa cho Danh mục ID: ${id}</h2>
-                <a href="/admin/categories" style="padding: 10px 20px; background: #696cff; color: white; text-decoration: none; border-radius: 5px;">Quay lại danh sách</a>
-            </div>
-        `);
+        
+        // Gọi Model để lấy dữ liệu
+        const category = await categoryModel.getCategoryById(id);
+        const categories = await categoryModel.getAllCategories(); 
+        
+        if (!category) {
+            return res.status(404).send("Không tìm thấy danh mục này!");
+        }
+
+        // Render ra giao diện (File categories-edit.ejs)
+        res.render('admin/categories-edit', { 
+            category: category, 
+            categories: categories 
+        });
     } catch (error) {
-        console.error(error);
+        console.error("Lỗi tải form sửa danh mục:", error);
         res.status(500).send("Lỗi tải form sửa danh mục");
     }
 };
@@ -89,27 +75,32 @@ const showEditForm = async (req, res) => {
 const updateCategory = async (req, res) => {
     try {
         const id = req.params.id;
-        // Logic gọi Model để update CSDL sẽ viết ở đây
-        // ...
+        let { name, parentId } = req.body;
 
-        res.redirect('/admin/categories'); // Làm xong thì quay về trang danh sách
+        // Tạo slug mới dựa trên tên mới
+        let slug = generateSlug(name);
+        
+        const pId = (parentId && parentId !== "") ? parseInt(parentId) : null;
+        let level = pId !== null ? 2 : 1;
+        let path = slug;
+
+        // Gọi Model để lưu vào Database
+        await categoryModel.updateCategory(id, name, slug, pId, level, path);
+
+        // Chuyển hướng về trang danh sách
+        res.redirect('/admin/categories'); 
     } catch (error) {
-        console.error(error);
+        console.error("Lỗi cập nhật danh mục:", error);
         res.status(500).send("Lỗi cập nhật danh mục");
     }
 };
 
-// [POST] Xóa danh mục
+// [POST] Xóa thẳng tay danh mục và toàn bộ sản phẩm bên trong
 const deleteCategory = async (req, res) => {
     try {
         const id = req.params.id;
-        
-        // 1. Lệnh này sẽ thực sự xóa dữ liệu trong MySQL
-        // (Lưu ý: Bạn kiểm tra lại xem trong file categoryModel.js của bạn hàm xóa tên là gì nhé. 
-        // Thường là deleteCategory hoặc delete)
         await categoryModel.deleteCategory(id); 
         
-        // 2. Xóa xong thì load lại trang
         const backURL = req.get('Referer') || '/admin/categories';
         res.redirect(backURL);
     } catch (error) {
