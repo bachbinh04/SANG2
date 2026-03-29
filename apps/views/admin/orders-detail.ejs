@@ -1,0 +1,118 @@
+<%- include('partials/header') %>
+<div class="wrapper">
+    <%- include('partials/sidebar') %>
+    <div class="main-panel">
+        <div class="container">
+            <div class="page-inner">
+                <div class="page-header d-flex justify-content-between align-items-center">
+                    <h3 class="fw-bold mb-3">Chi tiết đơn hàng #<%= order.OrderId %></h3>
+                    <a href="/admin/orders" class="btn btn-secondary btn-round">
+                        <i class="fa fa-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card card-profile">
+                            <div class="card-header bg-primary text-white">
+                                <h4 class="mb-0 text-white"><i class="fas fa-user me-2"></i> Thông tin giao hàng</h4>
+                            </div>
+                            <div class="card-body text-start">
+                                <% 
+                                    let shippingInfo = {};
+                                    if (order.ShippingAddress) {
+                                        if (typeof order.ShippingAddress === 'string') {
+                                            try { shippingInfo = JSON.parse(order.ShippingAddress); } catch(e) {}
+                                        } else if (typeof order.ShippingAddress === 'object') {
+                                            shippingInfo = order.ShippingAddress;
+                                        }
+                                    }
+                                    
+                                    let sdt = shippingInfo.phone || shippingInfo.Phone || shippingInfo.sdt || 'Chưa cập nhật';
+                                    let diaChi = shippingInfo.address || shippingInfo.Address || shippingInfo.diachi || 'Chưa cập nhật';
+                                %>
+
+                                <p><strong>Khách hàng:</strong> <%= order.UserName || ('User ID: ' + order.UserId) %></p>
+                                <p><strong>Số điện thoại:</strong> <%= sdt %></p>
+                                <p><strong>Địa chỉ:</strong> <%= diaChi %></p>
+                                
+                                <hr>
+                                
+                                <p><strong>Phương thức thanh toán:</strong> 
+                                    <span class="badge badge-secondary"><%= order.PaymentMethod === 'COD' ? 'Thanh toán khi nhận hàng (COD)' : (order.PaymentMethod || 'Chưa rõ') %></span>
+                                </p>
+                                <p><strong>Trạng thái thanh toán:</strong> 
+                                    <% if (order.PaymentStatus === 'paid') { %>
+                                        <span class="badge badge-success">Đã thanh toán</span>
+                                    <% } else { %>
+                                        <span class="badge badge-warning">Chưa thanh toán (unpaid)</span>
+                                    <% } %>
+                                </p>
+                                
+                                <hr>
+                                
+                                <p><strong>Ngày đặt:</strong> 
+                                    <%= new Date(order.CreatedAt).toLocaleString('vi-VN') %>
+                                </p>
+                                <p><strong>Trạng thái đơn hàng:</strong> 
+                                    <span class="badge badge-info"><%= order.Status %></span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header bg-success text-white">
+                                <h4 class="mb-0 text-white"><i class="fas fa-shopping-cart me-2"></i> Sản phẩm đã mua</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Sản phẩm</th>
+                                                <th>Đơn giá</th>
+                                                <th>Số lượng</th>
+                                                <th class="text-end">Thành tiền</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% items.forEach(item => { %>
+                                                <tr>
+                                                    <td>
+                                                        <div class="d-flex align-items-center">
+                                                            <% 
+                                                                let imgs = []; 
+                                                                try { imgs = JSON.parse(item.Images); } catch(e){} 
+                                                            %>
+                                                            <img src="<%= imgs[0] || '/img/no-image.png' %>" alt="img" width="50" class="rounded me-3 border">
+                                                            <strong><%= item.ProductName %></strong>
+                                                        </div>
+                                                    </td>
+                                                    <td><%= Number(item.Price).toLocaleString('vi-VN') %> đ</td>
+                                                    <td>x <%= item.Quantity %></td>
+                                                    <td class="text-end text-danger fw-bold">
+                                                        <%= (Number(item.Price) * Number(item.Quantity)).toLocaleString('vi-VN') %> đ
+                                                    </td>
+                                                </tr>
+                                            <% }) %>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th colspan="3" class="text-end fs-5">Tổng cộng:</th>
+                                                <th class="text-end text-danger fs-4"><%= Number(order.TotalAmount).toLocaleString('vi-VN') %> đ</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <%- include('partials/footer') %>
+    </div>
+</div>

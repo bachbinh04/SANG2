@@ -1,0 +1,19 @@
+<footer class="footer">
+          <div class="container-fluid d-flex justify-content-between">
+            <div class="copyright">2026, Made by ThamKhongLienHiep</div>
+          </div>
+      </footer>
+    </div> </div> <script src="/admin/assets/js/core/jquery-3.7.1.min.js"></script>
+  <script src="/admin/assets/js/core/popper.min.js"></script>
+  <script src="/admin/assets/js/core/bootstrap.min.js"></script>
+  <script src="/admin/assets/js/plugin/jquery-scrollbar/jquery.scrollbar.min.js"></script>
+  <script src="/admin/assets/js/plugin/sweetalert/sweetalert.min.js"></script>
+  <script src="/admin/assets/js/kaiadmin.min.js"></script>
+  <script>
+    // Kiểm tra bảo vệ trang Admin
+    if (!localStorage.getItem('token') && window.location.pathname !== '/admin/login') {
+        window.location.href = '/admin/login';
+    }
+  </script>
+</body>
+</html>

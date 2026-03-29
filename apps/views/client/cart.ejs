@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <title><%= typeof title !== 'undefined' ? title : 'Giỏ hàng - Electro' %></title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+    
+    <style>
+        .cart-badge-custom { position: absolute; top: -5px; right: -10px; font-size: 0.7rem; }
+        .table-cart img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; }
+        .bg-light-custom { background-color: #f8f9fa; }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid px-5 py-4 d-none d-lg-block border-bottom bg-white">
+        <div class="row gx-0 align-items-center">
+            <div class="col-md-3">
+                <a href="/" class="navbar-brand p-0">
+                    <h1 class="display-5 text-primary m-0"><i class="fas fa-shopping-bag text-secondary me-2"></i>Electro</h1>
+                </a>
+            </div>
+            <div class="col-md-6 text-center">
+                <h2 class="text-primary m-0">Giỏ Hàng Của Bạn</h2>
+            </div>
+            <div class="col-md-3 text-end">
+                <a href="/cart" class="text-muted d-flex align-items-center justify-content-end">
+                    <span class="rounded-circle btn-md-square border position-relative">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span id="cart-badge" class="badge rounded-pill bg-danger cart-badge-custom">0</span>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid page-header py-5">
+        <h1 class="text-center text-white display-6">Giỏ hàng</h1>
+        <ol class="breadcrumb justify-content-center mb-0">
+            <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+            <li class="breadcrumb-item active text-white">Giỏ hàng</li>
+        </ol>
+    </div>
+
+    <div class="container-fluid py-5 bg-light-custom">
+        <div class="container">
+            <div id="cart-content">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2">Đang tải dữ liệu giỏ hàng...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="checkoutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog shadow">
+            <div class="modal-content border-0">
+                <div class="modal-header bg-primary text-white border-0">
+                    <h5 class="modal-title text-white"><i class="fas fa-truck me-2"></i>Thông tin giao hàng</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="formCheckout">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Họ tên người nhận</label>
+                            <input type="text" name="receiverName" class="form-control" required placeholder="Ví dụ: Nguyễn Văn A">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Số điện thoại</label>
+                            <input type="tel" name="phone" class="form-control" required placeholder="090xxxxxxx">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Địa chỉ nhận hàng</label>
+                            <textarea name="address" class="form-control" rows="3" required placeholder="Số nhà, tên đường, phường..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Phương thức thanh toán</label>
+                            <select name="paymentMethod" class="form-select shadow-sm" id="paymentMethod">
+                                <option value="COD">Thanh toán khi nhận hàng (COD)</option>
+                                <option value="VNPAY" selected>Thanh toán trực tuyến qua VNPAY</option>
+                            </select>
+                        </div>
+                        <div class="alert alert-info py-2" id="vnpay-note">
+                            <small><i class="fas fa-info-circle me-1"></i> Bạn sẽ được chuyển hướng đến cổng VNPAY.</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 p-4 pt-0">
+                        <button type="submit" id="btnSubmitOrder" class="btn btn-primary rounded-pill w-100 py-3 fw-bold shadow">
+                            XÁC NHẬN ĐẶT HÀNG
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // 1. Render giỏ hàng từ LocalStorage
+        function renderCart() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const container = document.getElementById('cart-content');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5 border rounded bg-white shadow-sm">
+                        <i class="fas fa-shopping-bag fa-5x text-muted mb-4"></i>
+                        <h3 class="text-muted">Giỏ hàng trống!</h3>
+                        <a href="/" class="btn btn-primary rounded-pill px-5 py-3 mt-3 shadow">MUA SẮM NGAY</a>
+                    </div>`;
+                updateBadge(0);
+                return;
+            }
+
+            let total = 0;
+            let html = `
+                <div class="table-responsive shadow-sm rounded bg-white p-4">
+                    <table class="table table-borderless align-middle table-cart">
+                        <thead class="border-bottom text-muted">
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th class="text-center">Giá</th>
+                                <th class="text-center">Số lượng</th>
+                                <th class="text-center">Tổng</th>
+                                <th class="text-center">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+
+            cart.forEach((item, index) => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                html += `
+                    <tr class="border-bottom">
+                        <td><span class="fw-bold text-dark">${item.name}</span></td>
+                        <td class="text-center">${item.price.toLocaleString()} đ</td>
+                        <td>
+                            <div class="d-flex justify-content-center">
+                                <div class="input-group input-group-sm" style="width: 100px;">
+                                    <button class="btn btn-outline-secondary" onclick="updateQty(${index}, -1)">-</button>
+                                    <input type="text" class="form-control text-center bg-white" value="${item.quantity}" readonly>
+                                    <button class="btn btn-outline-secondary" onclick="updateQty(${index}, 1)">+</button>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center text-primary fw-bold">${subtotal.toLocaleString()} đ</td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-outline-danger rounded-circle" onclick="removeItem(${index})"><i class="fa fa-times"></i></button>
+                        </td>
+                    </tr>`;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                    <div class="row mt-4 justify-content-end">
+                        <div class="col-md-4">
+                            <div class="bg-light p-4 rounded shadow-sm border">
+                                <div class="d-flex justify-content-between mb-3">
+                                    <h5 class="m-0 text-muted">Tổng:</h5>
+                                    <h4 class="text-danger m-0">${total.toLocaleString()} đ</h4>
+                                </div>
+                                <button class="btn btn-primary rounded-pill w-100 py-3 fw-bold shadow" data-bs-toggle="modal" data-bs-target="#checkoutModal">
+                                    THANH TOÁN
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            
+            container.innerHTML = html;
+            updateBadge(cart.reduce((sum, item) => sum + item.quantity, 0));
+        }
+
+        function updateBadge(count) {
+            const badge = document.getElementById('cart-badge');
+            if (badge) badge.innerText = count;
+        }
+
+        function updateQty(index, change) {
+            let cart = JSON.parse(localStorage.getItem('cart'));
+            cart[index].quantity += change;
+            if (cart[index].quantity < 1) cart[index].quantity = 1;
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function removeItem(index) {
+            if(confirm("Xóa sản phẩm này?")) {
+                let cart = JSON.parse(localStorage.getItem('cart'));
+                cart.splice(index, 1);
+                localStorage.setItem('cart', JSON.stringify(cart));
+                renderCart();
+            }
+        }
+
+        // 2. XỬ LÝ THANH TOÁN (Kích hoạt VNPAY)
+        document.getElementById('formCheckout').onsubmit = async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitOrder');
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang xử lý...';
+            btn.disabled = true;
+
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const formData = new FormData(this);
+            const shipping = Object.fromEntries(formData.entries());
+
+            try {
+                // Bước 1: Lưu đơn hàng (Sử dụng /api/orders đúng prefix)
+                const response = await fetch('/api/orders/place-order', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') 
+                    },
+                    body: JSON.stringify({ 
+                        cartItems: cart, 
+                        shippingAddress: shipping, 
+                        paymentMethod: shipping.paymentMethod 
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    localStorage.removeItem('cart');
+
+                    // Bước 2: Nếu là VNPAY, gọi tiếp API tạo link
+                    if (shipping.paymentMethod === 'VNPAY') {
+                        const vnpayRes = await fetch('/api/orders/create-payment', {
+                            method: 'POST',
+                            headers: { 
+                                'Content-Type': 'application/json',
+                                'Authorization': 'Bearer ' + (localStorage.getItem('token') || '') 
+                            },
+                            body: JSON.stringify({
+                                orderId: result.orderId,
+                                amount: result.totalAmount 
+                            })
+                        });
+
+                        const vnpayData = await vnpayRes.json();
+                        if (vnpayData.url) {
+                            window.location.href = vnpayData.url;
+                        } else {
+                            alert("Lỗi: " + vnpayData.message);
+                            window.location.href = '/';
+                        }
+                    } else {
+                        alert("Đặt hàng thành công!");
+                        window.location.href = '/';
+                    }
+                } else {
+                    alert("Lỗi: " + result.message);
+                    btn.disabled = false;
+                    btn.innerText = 'XÁC NHẬN ĐẶT HÀNG';
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Lỗi hệ thống!");
+                btn.disabled = false;
+                btn.innerText = 'XÁC NHẬN ĐẶT HÀNG';
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', renderCart);
+    </script>
+</body>
+</html>

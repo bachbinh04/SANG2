@@ -1,0 +1,25 @@
+<div class="container-fluid bg-light py-5">
+    <div class="container py-5">
+        <h1 class="mb-4">Chi tiết thanh toán</h1>
+        <form id="checkoutForm">
+            <div class="row g-5">
+                <div class="col-md-12 col-lg-6">
+                    <div class="form-item"><label class="my-3">Họ tên<sup>*</sup></label><input type="text" class="form-control" required></div>
+                    <div class="form-item"><label class="my-3">Địa chỉ<sup>*</sup></label><input type="text" class="form-control" placeholder="Số nhà, tên đường..." required></div>
+                    <div class="form-item"><label class="my-3">Điện thoại<sup>*</sup></label><input type="tel" class="form-control" required></div>
+                </div>
+                <div class="col-md-12 col-lg-6">
+                    <div class="table-responsive bg-white p-4 rounded border">
+                        <table class="table">
+                            <thead>
+                                <tr><th>Sản phẩm</th><th>Giá</th><th>Số lượng</th><th>Tổng</th></tr>
+                            </thead>
+                            <tbody id="checkout-cart-body"></tbody>
+                        </table>
+                        <button type="submit" class="btn btn-primary rounded-pill w-100 py-3 mt-4">XÁC NHẬN ĐẶT HÀNG</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
