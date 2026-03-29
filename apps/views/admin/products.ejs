@@ -204,7 +204,7 @@
         formData.append('specifications', JSON.stringify(specs));
 
         try {
-            const res = await fetch('/api/products/add', {
+            const res = await fetch('/admin/products/add', {
                 method: 'POST',
                 headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') },
                 body: formData
@@ -234,7 +234,7 @@
         swal({ title: "Đang xử lý...", text: "Đang nhập dữ liệu hàng loạt", icon: "info", buttons: false });
 
         try {
-            const res = await fetch('/api/products/import', {
+            const res = await fetch('/admin/products/import', {
                 method: 'POST',
                 headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') },
                 body: formData
@@ -256,7 +256,7 @@
     async function exportExcel() {
         swal({ title: "Đang tải...", text: "Đang xuất dữ liệu kho hàng", icon: "info", buttons: false });
         try {
-            const res = await fetch('/api/products/export', {
+            const res = await fetch('/admin/products/export', {
                 method: 'GET',
                 headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } 
             });

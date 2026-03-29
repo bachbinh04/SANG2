@@ -30,7 +30,7 @@ const addProduct = async (req, res) => {
         }
 
         await productModel.createProduct(productData);
-res.redirect('/admin/products');
+        res.status(201).json({ success: true, message: 'Thêm sản phẩm thành công!' });
 
     } catch (error) {
         console.error('Lỗi thêm sản phẩm:', error);
