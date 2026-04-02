@@ -46,7 +46,7 @@ router.get('/checkout', (req, res) => res.render('client/checkout', { title: 'Th
 router.get('/login', (req, res) => res.render('client/login', { title: 'Đăng nhập' }));
 router.get('/register', (req, res) => res.render('client/register', { title: 'Đăng ký' }));
 
-// 6. [THÊM MỚI] Trang Danh sách Tin tức & Khuyến mãi
+// 6. Trang Danh sách Tin tức & Khuyến mãi
 router.get('/news', async (req, res) => {
     try {
         const newsList = await newsModel.getAllNews();
@@ -57,7 +57,7 @@ router.get('/news', async (req, res) => {
     }
 });
 
-// 7. [THÊM MỚI] Trang Chi tiết bài viết
+// 7. Trang Chi tiết bài viết
 router.get('/news/:slug', async (req, res) => {
     try {
         const article = await newsModel.getNewsBySlug(req.params.slug);
@@ -65,6 +65,56 @@ router.get('/news/:slug', async (req, res) => {
         res.render('client/news-detail', { title: article.Title, article });
     } catch (error) {
         res.status(500).send("Lỗi tải bài viết");
+    }
+});
+
+// 8. Lọc sản phẩm theo danh mục
+router.get('/category/:id', async (req, res) => {
+    try {
+        const categoryId = req.params.id;
+        
+        // Gọi hàm ở Model để lôi đồ ra
+        const products = await productModel.getProductsByCategoryId(categoryId);
+        
+        // Render ra giao diện (dùng lại giao diện của trang shop)
+        res.render('client/shop', { 
+            title: `Danh mục sản phẩm - Polaris`, 
+            products: products 
+        });
+
+    } catch (error) {
+        console.error("Lỗi khi tải danh mục:", error);
+        res.status(500).send("Lỗi Server");
+    }
+});
+
+//9. Tìm kiếm sản phẩm
+router.get('/search', async (req, res) => {
+    try {
+        // Lấy từ khóa và danh mục từ URL khi user bấm nút Kính lúp
+        // Lưu ý: chữ 'keyword' và 'categoryId' phải khớp với thuộc tính 'name' trong thẻ HTML
+        const keyword = req.query.keyword || ''; 
+        const categoryId = req.query.categoryId || ''; 
+
+        // Đóng gói thành cục filters để đưa cho Model
+        const filters = {
+            keyword: keyword,
+            // Nếu người dùng chọn "Tất cả danh mục" (thường value là rỗng hoặc 'all'), thì ta gán bằng null để tìm toàn bộ
+            categoryId: (categoryId && categoryId !== 'all') ? categoryId : null 
+        };
+
+        // Gọi hàm searchProducts sẵn có của ZME
+        const products = await productModel.searchProducts(filters);
+
+        // Trả kết quả về lại trang Cửa hàng (Shop)
+        res.render('client/shop', { 
+            title: `Tìm kiếm: ${keyword} - Polaris`, 
+            products: products 
+        });
+
+    } catch (error) {
+        console.error("Lỗi khi tìm kiếm:", error);
+        res.status(500).send("Lỗi Server");
     }
 });
 

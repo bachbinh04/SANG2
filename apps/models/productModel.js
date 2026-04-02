@@ -123,6 +123,20 @@ const deleteProduct = async (id) => {
         throw error;
     }
 };
+
+// [THÊM MỚI] Lấy sản phẩm theo ID danh mục
+const getProductsByCategoryId = async (categoryId) => {
+    const [rows] = await pool.query(
+        `SELECT p.*, c.Name as CategoryName 
+         FROM Products p 
+         LEFT JOIN Categories c ON p.CategoryId = c.CategoryId 
+         WHERE p.CategoryId = ? AND p.IsDeleted = 0 
+         ORDER BY p.CreatedAt DESC`, 
+        [categoryId]
+    );
+    return rows;
+};
+
 // Gộp tất cả vào 1 lệnh export duy nhất
 module.exports = { 
     createProduct, 
@@ -131,5 +145,6 @@ module.exports = {
     searchProducts,
     getAllProductsForExport,
     getProductBySlug,
-    deleteProduct
+    deleteProduct,
+    getProductsByCategoryId
 };

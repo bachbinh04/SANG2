@@ -70,9 +70,9 @@
             </div>
             <div class="col-md-4 col-lg-6 text-center">
                 <div class="position-relative ps-4">
-                    <div class="d-flex border rounded-pill">
-                        <input class="form-control border-0 rounded-pill w-100 py-3" type="text" placeholder="Bạn tìm gì hôm nay?">
-                        <select class="form-select text-dark border-0 border-start rounded-0 p-3" style="width: 200px;">
+                    <form action="/search" method="GET" class="d-flex border rounded-pill">
+                        <input name="keyword" class="form-control border-0 rounded-pill w-100 py-3" type="text" placeholder="Bạn tìm gì hôm nay?">
+                        <select name="categoryId" class="form-select text-dark border-0 border-start rounded-0 p-3" style="width: 200px;">
                             <option value="all">Tất cả danh mục</option>
                             <% if (typeof categories !== 'undefined') { %>
                                 <% categories.forEach(c => { %>
@@ -80,9 +80,9 @@
                                 <% }) %>
                             <% } %>
                         </select>
-                        <button type="button" class="btn btn-primary rounded-pill py-3 px-5" style="border: 0;"><i class="fas fa-search"></i></button>
+                        <button type="submit" class="btn btn-primary rounded-pill py-3 px-5" style="border: 0;"><i class="fas fa-search"></i></button>
+                    </form>
                     </div>
-                </div>
             </div>
             <div class="col-md-4 col-lg-3 text-center text-lg-end">
                 <div class="d-inline-flex align-items-center">
@@ -206,11 +206,11 @@
                     
                     <div class="row g-4 mb-4">
                         <div class="col-xl-7">
-                            <div class="input-group w-100 mx-auto d-flex">
-                                <input type="search" class="form-control p-3" placeholder="Tìm kiếm sản phẩm..." aria-describedby="search-icon-1">
-                                <span id="search-icon-1" class="input-group-text p-3"><i class="fa fa-search"></i></span>
+                            <form action="/search" method="GET" class="input-group w-100 mx-auto d-flex">
+                                <input type="text" name="keyword" class="form-control p-3" placeholder="Tìm kiếm sản phẩm..." aria-describedby="search-icon-1">
+                                <button type="submit" id="search-icon-1" class="input-group-text p-3 border-0"><i class="fa fa-search"></i></button>
+                            </form>
                             </div>
-                        </div>
                         <div class="col-xl-3 text-end">
                             <div class="bg-light ps-3 py-3 rounded d-flex justify-content-between">
                                 <label for="Polarisnics">Sắp xếp:</label>
@@ -269,7 +269,7 @@
                                         </div>
                                     <% }) %>
                                 <% } else { %>
-                                    <div class="col-12 text-center py-5"><h4 class="text-muted">Chưa có sản phẩm nào.</h4></div>
+                                    <div class="col-12 text-center py-5"><h4 class="text-muted">Không tìm thấy sản phẩm nào.</h4></div>
                                 <% } %>
                             </div>
                         </div>
