@@ -58,6 +58,38 @@
                                                 <input type="number" name="stock" class="form-control" value="<%= product.Stock %>">
                                             </div>
                                         </div>
+
+                                        <div class="col-md-12">
+                                            <div class="form-group bg-light rounded p-3 my-2 border">
+                                                <label class="fw-bold mb-2">Hình ảnh hiện tại</label>
+                                                <div class="d-flex flex-wrap gap-3 mb-3">
+                                                    <% 
+                                                        let imgs = [];
+                                                        try { 
+                                                            if(product.Images) {
+                                                                imgs = JSON.parse(product.Images); 
+                                                            }
+                                                        } catch(e) {
+                                                            console.error("Lỗi parse ảnh:", e);
+                                                        } 
+                                                    %>
+                                                    
+                                                    <% if (imgs.length > 0) { %>
+                                                        <% imgs.forEach(img => { %>
+                                                            <div class="border p-1 bg-white rounded shadow-sm">
+                                                                <img src="<%= img %>" alt="Product Image" style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px;">
+                                                            </div>
+                                                        <% }) %>
+                                                    <% } else { %>
+                                                        <span class="text-muted fst-italic">Sản phẩm này chưa có hình ảnh.</span>
+                                                    <% } %>
+                                                </div>
+
+                                                <label class="fw-bold text-primary">Tải lên hình ảnh mới (Có thể chọn nhiều file)</label>
+                                                <input type="file" name="images" class="form-control" multiple accept="image/*">
+                                                <small class="text-danger mt-1 d-block"><i class="fas fa-exclamation-circle me-1"></i> Lưu ý: Bỏ trống nếu muốn giữ nguyên ảnh cũ. Nếu chọn tải lên ảnh mới, các ảnh cũ sẽ bị ghi đè!</small>
+                                            </div>
+                                        </div>
                                         <div class="col-md-12">
                                             <div class="form-group">
                                                 <label>Mô tả ngắn</label>

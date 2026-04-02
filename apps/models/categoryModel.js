@@ -28,8 +28,34 @@ const deleteCategory = async (id) => {
         throw error;
     }
 };
+// Lấy 1 danh mục theo ID
+const getCategoryById = async (id) => {
+    try {
+        const [rows] = await pool.query('SELECT * FROM categories WHERE CategoryId = ?', [id]);
+        return rows[0]; 
+    } catch (error) {
+        throw error;
+    }
+};
+
+// Cập nhật thông tin danh mục
+const updateCategory = async (id, name, slug, parentId, level, path) => {
+    try {
+        const [result] = await pool.query(
+            `UPDATE categories 
+             SET Name = ?, Slug = ?, ParentId = ?, Level = ?, Path = ? 
+             WHERE CategoryId = ?`,
+            [name, slug, parentId, level, path, id]
+        );
+        return result;
+    } catch (error) {
+        throw error;
+    }
+};
 module.exports = {
     createCategory,
     getAllCategories,
-    deleteCategory
+    deleteCategory,
+    getCategoryById,
+    updateCategory
 };
