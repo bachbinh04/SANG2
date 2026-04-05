@@ -2,12 +2,30 @@ const express = require('express');
 const router = express.Router();
 const productModel = require('../models/productModel');
 const categoryModel = require('../models/categoryModel');
-const newsModel = require('../models/newsModel'); // <== Thêm model tin tức
+const newsModel = require('../models/newsModel');
 
-// Middleware hỗ trợ lấy danh mục cho tất cả các trang
+// 1. [THÊM MỚI] Hàm đệ quy tạo Cây danh mục
+const buildCategoryTree = (categories, parentId = null) => {
+    return categories
+        .filter(category => category.ParentId === parentId)
+        .map(category => ({
+            ...category,
+            children: buildCategoryTree(categories, category.CategoryId)
+        }));
+};
+
+// 2. [NÂNG CẤP] Middleware tự động ép Cây và truyền cho toàn bộ giao diện
 const loadCommonData = async (req, res, next) => {
     try {
-        res.locals.categories = await categoryModel.getAllCategories();
+        // Lấy danh sách phẳng từ Database
+        const rawCategories = await categoryModel.getAllCategories();
+        
+        // Truyền danh sách phẳng cũ (Phòng trường hợp chỗ nào đó trong code vẫn đang xài)
+        res.locals.categories = rawCategories; 
+        
+        // Truyền Cây danh mục phân cấp cho Mega Menu
+        res.locals.categoryTree = buildCategoryTree(rawCategories, null); 
+        
         next();
     } catch (error) {
         next(error);
@@ -41,6 +59,8 @@ router.get('/product/:slug', async (req, res) => {
 // 4. Trang Giỏ hàng và Thanh toán
 router.get('/cart', (req, res) => res.render('client/cart', { title: 'Giỏ hàng' }));
 router.get('/checkout', (req, res) => res.render('client/checkout', { title: 'Thanh toán' }));
+router.get('/success', (req, res) => res.render('client/success', { title: 'Đặt hàng thành công' }));
+router.get('/failed', (req, res) => res.render('client/failed', { title: 'Thanh toán thất bại' }));
 
 // 5. Trang Đăng nhập / Đăng ký
 router.get('/login', (req, res) => res.render('client/login', { title: 'Đăng nhập' }));

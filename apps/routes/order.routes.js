@@ -12,4 +12,6 @@ router.get('/my-orders', verifyToken, orderController.getMyOrders);
 // Admin cập nhật trạng thái đơn hàng (Cần cả 2 quyền: Đăng nhập + Admin)
 router.put('/:orderId/status', verifyToken, isAdmin, orderController.updateStatus);
 
+router.get('/vnpay_return', orderController.vnpayReturn);
+
 module.exports = router;

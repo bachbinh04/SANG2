@@ -3,12 +3,16 @@
 
 <head>
     <meta charset="utf-8">
-    <title><%= typeof title !== 'undefined' ? title : 'Đăng nhập - Polaris' %></title>
+    <title>
+        <%= typeof title !=='undefined' ? title : 'Đăng nhập - Polaris' %>
+    </title>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"
+        rel="stylesheet">
 
     <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
@@ -19,7 +23,7 @@
     <link href="/css/bootstrap.min.css" rel="stylesheet">
 
     <link href="/css/style.css" rel="stylesheet">
-    
+
     <style>
         .cart-badge-custom {
             position: absolute;
@@ -32,7 +36,8 @@
 
 <body>
 
-    <div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+    <div id="spinner"
+        class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
         <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
             <span class="sr-only">Loading...</span>
         </div>
@@ -53,7 +58,8 @@
             <div class="col-lg-4 text-center text-lg-end">
                 <div class="d-inline-flex align-items-center" style="height: 45px;">
                     <div class="dropdown">
-                        <a href="#" class="dropdown-toggle text-muted ms-2" data-bs-toggle="dropdown"><small><i class="fa fa-user me-2"></i> Tài khoản</small></a>
+                        <a href="#" class="dropdown-toggle text-muted ms-2" data-bs-toggle="dropdown"><small><i
+                                    class="fa fa-user me-2"></i> Tài khoản</small></a>
                         <div class="dropdown-menu rounded">
                             <a href="/login" class="dropdown-item"> Đăng nhập</a>
                             <a href="/register" class="dropdown-item"> Đăng ký</a>
@@ -64,35 +70,41 @@
             </div>
         </div>
     </div>
-    
+
     <div class="container-fluid px-5 py-4 d-none d-lg-block">
         <div class="row gx-0 align-items-center text-center">
             <div class="col-md-4 col-lg-3 text-center text-lg-start">
                 <div class="d-inline-flex align-items-center">
                     <a href="/" class="navbar-brand p-0">
-                        <h1 class="display-5 text-primary m-0"><i class="fas fa-shopping-bag text-secondary me-2"></i>Polaris</h1>
+                        <h1 class="display-5 text-primary m-0"><i
+                                class="fas fa-shopping-bag text-secondary me-2"></i>Polaris</h1>
                     </a>
                 </div>
             </div>
             <div class="col-md-4 col-lg-6 text-center">
                 <div class="position-relative ps-4">
                     <div class="d-flex border rounded-pill">
-                        <input class="form-control border-0 rounded-pill w-100 py-3" type="text" placeholder="Bạn tìm gì hôm nay?">
+                        <input class="form-control border-0 rounded-pill w-100 py-3" type="text"
+                            placeholder="Bạn tìm gì hôm nay?">
                         <select class="form-select text-dark border-0 border-start rounded-0 p-3" style="width: 200px;">
                             <option value="all">Tất cả danh mục</option>
-                            <% if (typeof categories !== 'undefined') { %>
-                                <% categories.forEach(c => { %>
-                                    <option value="<%= c.CategoryId %>"><%= c.Name %></option>
-                                <% }) %>
-                            <% } %>
+                            <% if (typeof categories !=='undefined' ) { %>
+                                <% categories.forEach(c=> { %>
+                                    <option value="<%= c.CategoryId %>">
+                                        <%= c.Name %>
+                                    </option>
+                                    <% }) %>
+                                        <% } %>
                         </select>
-                        <button type="button" class="btn btn-primary rounded-pill py-3 px-5" style="border: 0;"><i class="fas fa-search"></i></button>
+                        <button type="button" class="btn btn-primary rounded-pill py-3 px-5" style="border: 0;"><i
+                                class="fas fa-search"></i></button>
                     </div>
                 </div>
             </div>
             <div class="col-md-4 col-lg-3 text-center text-lg-end">
                 <div class="d-inline-flex align-items-center">
-                    <a href="#" class="text-muted d-flex align-items-center justify-content-center me-3"><span class="rounded-circle btn-md-square border"><i class="fas fa-heart"></i></span></a>
+                    <a href="#" class="text-muted d-flex align-items-center justify-content-center me-3"><span
+                            class="rounded-circle btn-md-square border"><i class="fas fa-heart"></i></span></a>
                     <a href="/cart" class="text-muted d-flex align-items-center justify-content-center">
                         <span class="rounded-circle btn-md-square border position-relative">
                             <i class="fas fa-shopping-cart"></i>
@@ -107,19 +119,23 @@
         <div class="row gx-0 bg-primary px-5 align-items-center">
             <div class="col-lg-3 d-none d-lg-block">
                 <nav class="navbar navbar-light position-relative" style="width: 250px;">
-                    <button class="navbar-toggler border-0 fs-4 w-100 px-0 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#allCat">
+                    <button class="navbar-toggler border-0 fs-4 w-100 px-0 text-start" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#allCat">
                         <h4 class="m-0 text-white"><i class="fa fa-bars me-2"></i>Danh mục</h4>
                     </button>
                     <div class="collapse navbar-collapse rounded-bottom bg-light" id="allCat">
                         <div class="navbar-nav ms-auto py-0">
                             <ul class="list-unstyled categories-bars m-0 p-3">
-                                <% if (typeof categories !== 'undefined') { %>
-                                    <% categories.forEach(c => { %>
+                                <% if (typeof categories !=='undefined' ) { %>
+                                    <% categories.forEach(c=> { %>
                                         <li class="py-2 border-bottom">
-                                            <a href="/category/<%= c.CategoryId %>" class="text-dark text-decoration-none"><%= c.Name %></a>
+                                            <a href="/category/<%= c.CategoryId %>"
+                                                class="text-dark text-decoration-none">
+                                                <%= c.Name %>
+                                            </a>
                                         </li>
-                                    <% }) %>
-                                <% } %>
+                                        <% }) %>
+                                            <% } %>
                             </ul>
                         </div>
                     </div>
@@ -128,9 +144,11 @@
             <div class="col-12 col-lg-9">
                 <nav class="navbar navbar-expand-lg navbar-light bg-primary ">
                     <a href="/" class="navbar-brand d-block d-lg-none">
-                        <h1 class="display-5 text-secondary m-0"><i class="fas fa-shopping-bag text-white me-2"></i>Polaris</h1>
+                        <h1 class="display-5 text-secondary m-0"><i
+                                class="fas fa-shopping-bag text-white me-2"></i>Polaris</h1>
                     </a>
-                    <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                    <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarCollapse">
                         <span class="fa fa-bars fa-1x text-white"></span>
                     </button>
                     <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -140,7 +158,8 @@
                             <a href="#" class="nav-item nav-link text-white">Khuyến mãi</a>
                             <a href="#" class="nav-item nav-link text-white me-2">Liên hệ</a>
                         </div>
-                        <a href="" class="btn btn-secondary rounded-pill py-2 px-4 px-lg-3 mb-3 mb-md-3 mb-lg-0"><i class="fa fa-mobile-alt me-2"></i> +0123 456 7890</a>
+                        <a href="" class="btn btn-secondary rounded-pill py-2 px-4 px-lg-3 mb-3 mb-md-3 mb-lg-0"><i
+                                class="fa fa-mobile-alt me-2"></i> +0123 456 7890</a>
                     </div>
                 </nav>
             </div>
@@ -153,33 +172,50 @@
                     <div class="card shadow-sm border-0 wow fadeInDown" data-wow-delay="0.1s">
                         <div class="card-body p-5">
                             <div class="text-center mb-4">
-                                <div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center mb-3"
+                                    style="width: 60px; height: 60px;">
                                     <i class="fa fa-user fa-2x text-white"></i>
                                 </div>
                                 <h3 class="text-primary">Đăng Nhập</h3>
                                 <p class="text-muted">Chào mừng bạn quay trở lại!</p>
                             </div>
-                            
+
                             <form id="loginForm">
                                 <div class="mb-4">
                                     <label class="form-label fw-bold text-muted">Email của bạn</label>
-                                    <input type="email" id="logEmail" class="form-control py-3" required placeholder="name@example.com">
+                                    <input type="email" id="logEmail" class="form-control py-3" required
+                                        placeholder="name@example.com">
                                 </div>
                                 <div class="mb-4">
                                     <div class="d-flex justify-content-between">
                                         <label class="form-label fw-bold text-muted">Mật khẩu</label>
                                         <a href="#" class="text-primary text-decoration-none small">Quên mật khẩu?</a>
                                     </div>
-                                    <input type="password" id="logPass" class="form-control py-3" required placeholder="Nhập mật khẩu">
+                                    <input type="password" id="logPass" class="form-control py-3" required
+                                        placeholder="Nhập mật khẩu">
                                 </div>
                                 <div class="mb-4 form-check">
                                     <input type="checkbox" class="form-check-input" id="rememberMe">
-                                    <label class="form-check-label text-muted" for="rememberMe">Ghi nhớ đăng nhập</label>
+                                    <label class="form-check-label text-muted" for="rememberMe">Ghi nhớ đăng
+                                        nhập</label>
                                 </div>
-                                <button type="submit" class="btn btn-primary rounded-pill w-100 py-3 fw-bold fs-5">ĐĂNG NHẬP</button>
+                                <button type="submit" class="btn btn-primary rounded-pill w-100 py-3 fw-bold fs-5">ĐĂNG
+                                    NHẬP</button>
                             </form>
+
+                            <div class="d-flex align-items-center my-4">
+                                <hr class="flex-grow-1 text-muted">
+                                <span class="mx-3 text-muted">HOẶC</span>
+                                <hr class="flex-grow-1 text-muted">
+                            </div>
+
+                            <a href="/api/auth/google"
+                                class="btn btn-outline-danger rounded-pill w-100 py-3 fw-bold fs-5 d-flex align-items-center justify-content-center">
+                                <i class="fab fa-google me-2"></i> Đăng nhập bằng Google
+                            </a>
                             <div class="text-center mt-4">
-                                <span class="text-muted">Chưa có tài khoản? <a href="/register" class="text-primary fw-bold text-decoration-none">Đăng ký ngay</a></span>
+                                <span class="text-muted">Chưa có tài khoản? <a href="/register"
+                                        class="text-primary fw-bold text-decoration-none">Đăng ký ngay</a></span>
                             </div>
                         </div>
                     </div>
@@ -192,7 +228,8 @@
             <div class="row g-4 rounded mb-5" style="background: rgba(255, 255, 255, .03);">
                 <div class="col-md-6 col-lg-6 col-xl-3">
                     <div class="rounded p-4">
-                        <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mb-4" style="width: 70px; height: 70px;">
+                        <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mb-4"
+                            style="width: 70px; height: 70px;">
                             <i class="fas fa-map-marker-alt fa-2x text-primary"></i>
                         </div>
                         <div>
@@ -203,7 +240,8 @@
                 </div>
                 <div class="col-md-6 col-lg-6 col-xl-3">
                     <div class="rounded p-4">
-                        <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mb-4" style="width: 70px; height: 70px;">
+                        <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mb-4"
+                            style="width: 70px; height: 70px;">
                             <i class="fas fa-envelope fa-2x text-primary"></i>
                         </div>
                         <div>
@@ -214,7 +252,8 @@
                 </div>
                 <div class="col-md-6 col-lg-6 col-xl-3">
                     <div class="rounded p-4">
-                        <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mb-4" style="width: 70px; height: 70px;">
+                        <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mb-4"
+                            style="width: 70px; height: 70px;">
                             <i class="fa fa-phone-alt fa-2x text-primary"></i>
                         </div>
                         <div>
@@ -225,7 +264,8 @@
                 </div>
                 <div class="col-md-6 col-lg-6 col-xl-3">
                     <div class="rounded p-4">
-                        <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mb-4" style="width: 70px; height: 70px;">
+                        <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mb-4"
+                            style="width: 70px; height: 70px;">
                             <i class="fab fa-firefox-browser fa-2x text-primary"></i>
                         </div>
                         <div>
@@ -241,7 +281,8 @@
         <div class="container">
             <div class="row g-4 align-items-center">
                 <div class="col-md-6 text-center text-md-start mb-md-0">
-                    <span class="text-white"><a href="/" class="border-bottom text-white"><i class="fas fa-copyright text-light me-2"></i>Polaris</a>, All right reserved.</span>
+                    <span class="text-white"><a href="/" class="border-bottom text-white"><i
+                                class="fas fa-copyright text-light me-2"></i>Polaris</a>, All right reserved.</span>
                 </div>
             </div>
         </div>
@@ -266,42 +307,43 @@
     </script>
 
     <script>
-    document.getElementById('loginForm').onsubmit = async function(e) {
-        e.preventDefault();
-        const email = document.getElementById('logEmail').value;
-        const password = document.getElementById('logPass').value;
+        document.getElementById('loginForm').onsubmit = async function (e) {
+            e.preventDefault();
+            const email = document.getElementById('logEmail').value;
+            const password = document.getElementById('logPass').value;
 
-        try {
-            const response = await fetch('/api/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
-            });
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
 
-            const result = await response.json();
-            
-            if (result.success || response.ok) {
-                // Lưu Token vào localStorage để dùng cho các luồng thanh toán sau này
-                if (result.token) {
-                    localStorage.setItem('token', result.token);
-                }
-                
-                alert("Đăng nhập thành công!");
-                
-                // Nếu user là Admin thì đẩy thẳng vào trang Quản trị, nếu không thì về trang chủ
-                if (result.user && result.user.role === 'admin') {
-                    window.location.href = '/admin';
+                const result = await response.json();
+
+                if (result.success || response.ok) {
+                    // Lưu Token vào localStorage để dùng cho các luồng thanh toán sau này
+                    if (result.token) {
+                        localStorage.setItem('token', result.token);
+                    }
+
+                    alert("Đăng nhập thành công!");
+
+                    // Nếu user là Admin thì đẩy thẳng vào trang Quản trị, nếu không thì về trang chủ
+                    if (result.user && result.user.role === 'admin') {
+                        window.location.href = '/admin';
+                    } else {
+                        window.location.href = '/';
+                    }
                 } else {
-                    window.location.href = '/'; 
+                    alert(result.message || "Tài khoản hoặc mật khẩu không chính xác!");
                 }
-            } else {
-                alert(result.message || "Tài khoản hoặc mật khẩu không chính xác!");
+            } catch (err) {
+                console.error(err);
+                alert("Lỗi kết nối đến máy chủ. Vui lòng thử lại!");
             }
-        } catch (err) {
-            console.error(err);
-            alert("Lỗi kết nối đến máy chủ. Vui lòng thử lại!");
-        }
-    };
+        };
     </script>
 </body>
+
 </html>

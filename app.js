@@ -1,18 +1,47 @@
+const dotenvResult = require('dotenv').config({ override: true });
+
+if (dotenvResult.error) {
+    console.error("❌ KHÔNG TÌM THẤY HOẶC LỖI ĐỌC FILE .ENV:", dotenvResult.error);
+} else {
+    console.log("✅ ĐÃ NẠP FILE .ENV THÀNH CÔNG!");
+    console.log("👉 CLIENT ID SAU KHI NẠP LÀ:", process.env.GOOGLE_CLIENT_ID);
+}
+
 const express = require('express');
 const path = require('path');
 const cors = require('cors');
+const session = require('express-session');
+const passport = require('passport');
 require('dotenv').config();
+
+console.log("👉 CLIENT ID ĐANG DÙNG LÀ:", process.env.GOOGLE_CLIENT_ID);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 // 1. Kích hoạt kết nối Database
 require('./apps/config/db');
+require('./apps/config/passport');
 
 // 2. Middlewares cơ bản
 app.use(cors()); 
 app.use(express.json()); 
 app.use(express.urlencoded({ extended: true })); 
+
+app.use(session({
+    secret: process.env.JWT_SECRET,
+    resave: false,
+    saveUninitialized: true,
+    cookie: { secure: false }
+}));
+app.use(passport.initialize());
+app.use(passport.session());
+
+app.use((req, res, next) => {
+    // Nếu Passport đã xác nhận người dùng, truyền nó vào biến 'user' của EJS
+    res.locals.user = req.user || null;
+    next();
+});
 
 // 3. Cấu hình file tĩnh (Public chứa CSS/JS của template)
 app.use(express.static(path.join(__dirname, 'public')));
@@ -49,8 +78,8 @@ app.use('/', clientRoutes);     // Trang chủ Polaris, Giỏ hàng cho khách
 // 6. Chạy Server
 app.listen(PORT, () => {
     console.log(`\n=================================================`);
-    console.log(`🚀 SERVER ĐANG CHẠY TẠI: http://localhost:${PORT}`);
-    console.log(`🔹 Giao diện Khách: http://localhost:${PORT}`);
-    console.log(`🔹 Giao diện Admin: http://localhost:${PORT}/admin/login`);
+    console.log(`SERVER ĐANG CHẠY TẠI: http://localhost:${PORT}`);
+    console.log(` Giao diện Khách: http://localhost:${PORT}`);
+    console.log(` Giao diện Admin: http://localhost:${PORT}/admin/login`);
     console.log(`=================================================\n`);
 });

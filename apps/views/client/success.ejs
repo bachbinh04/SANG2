@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <title>Đặt hàng thành công</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" />
+</head>
+<body class="bg-light">
+    <div class="container d-flex justify-content-center align-items-center vh-100">
+        <div class="card shadow p-5 text-center" style="border-radius: 15px; border: none;">
+            <i class="fas fa-check-circle text-success mb-4" style="font-size: 6rem;"></i>
+            <h1 class="text-success mb-3">Thanh Toán Thành Công!</h1>
+            <p class="fs-5 text-muted"><%= typeof message !== 'undefined' ? message : 'Cảm ơn bạn đã mua sắm tại Polaris.' %></p>
+            <% if (typeof orderId !== 'undefined') { %>
+                <p class="fs-5">Mã đơn hàng của bạn: <strong class="text-dark">#<%= orderId %></strong></p>
+            <% } %>
+            <a href="/" class="btn btn-primary rounded-pill px-5 py-3 mt-4" onclick="localStorage.removeItem('cart');">Tiếp tục mua sắm</a>
+        </div>
+    </div>
+</body>
+</html>
